@@ -1,53 +1,111 @@
-# Call Desk: an Angular + Firebase spike
+# BuildBridge CRM: an Angular + Firebase field CRM
 
-A small call log for a vacation-booking phone team, built to learn Angular and Firebase.
-Agents sign in, log each call (booked, callback, no sale), work a callback queue,
-and see their numbers update live.
+A field sales CRM for reps who visit local businesses, built with Angular 22 and Firebase in
+BuildBridge branding. It is a port of the core of an existing React + Supabase field CRM:
+leads, lead detail, the "How did it go?" outcome sheet, the follow-up queue, pipeline stats,
+and the voice-memo route (record a memo, it is transcribed and turned into a draft the rep
+reviews before anything is saved). The earlier Call Desk spike lives on as the `/calls` route.
 
-Runs entirely on the Firebase Local Emulator Suite with a `demo-` project id:
-no Google account, no cloud project, no cost. Guest names in the screenshots are made up.
+Runs entirely on the Firebase Local Emulator Suite with a `demo-` project id: no Google
+account, no cloud project. All data is fictional (a made-up town, 555 numbers, example.com).
 
-![Desk](docs/desk.png)
+![Leads](docs/leads.png)
 
-## What it shows
+![Memo review](docs/memo-review.png)
 
-- **Angular 22**: standalone components, signals and `computed()`, the `@if` / `@for` control flow, reactive forms, `inject()` for dependency injection.
-- **Firebase Auth**: email and password sign-in (emulator).
-- **Cloud Firestore**: a live query (`collectionData`) so the list, queue and stats update without a refresh.
-- **Security rules**: each agent sees and edits only their own calls; the shape of every write is checked (allowed fields, outcome values, a callback needs a time, server-set timestamps). 11 rules tests run against the emulator.
+## Screens
+
+| Route | Screen |
+|---|---|
+| `/login` | Sign in / create account |
+| `/leads` | Field list (phone-first) or stage board; search, stage filter, quick add, "Load sample data" |
+| `/leads/:id` | Lead detail: stage steps, details form, fixes given (max 3), follow-ups, activity log, "Log outcome" |
+| (dialog) | Outcome sheet "How did it go?": per-type chips, note, next follow-up; "Save & Close" / "Skip" |
+| `/follow-ups` | Overdue / Today / Upcoming queue; "Done" opens the outcome sheet |
+| `/stats` | Active Leads, Pipeline Value, Won Revenue, Overdue Follow-ups, plus a stage table |
+| `/memos` | One-tap recorder (time stamp, optional GPS) and "Upload audio file"; memo list with status |
+| `/memos/:id` | "Process Transcript" review: accept/edit each field, unsure flags, pick the lead, "Save to CRM", "Skip AI", "Dismiss" |
+| `/calls` | The original Call Desk: log calls, callback queue |
+
+## The voice-memo route
+
+1. The client writes `memos/{id}` (status `uploaded`), then uploads the audio to Storage at `memos/{uid}/{id}.{ext}`. Recorded memos and uploaded files take the same path.
+2. A TypeScript Cloud Function (`functions/src/index.ts`, `onObjectFinalized`) picks it up and sets `transcribing`.
+3. It runs `functions/stt/transcribe.py`: faster-whisper `small.en`, CPU int8, VAD on, at `nice 19`.
+4. It sends the transcript to Claude (`claude-haiku-5-5`, cached system prompt in `functions/src/prompt.ts`) for strict-JSON extraction: business, contact, phone, email, decision maker, interest, follow-up date, problems, fixes, summary, visit outcome and "unsure" flags. `parseExtraction` validates it. With no `ANTHROPIC_API_KEY`, or if the call fails, a heuristic extractor fills only what is literally in the text.
+5. The memo doc becomes `transcribed` with the transcript, the extraction and which engines ran.
+6. The review screen shows the draft. Nothing touches the lead until the rep confirms. `planApply` (pure, unit-tested) decides the change: accepted fields fill the lead without blanking existing values, New moves to Visited, fixes merge (max 3), the outcome and summary go into notes and the activity log, and an accepted date books an In-Person Visit follow-up. "Skip AI" saves the raw transcript as the note.
+
+## Security rules
+
+- **Firestore** (`firestore.rules`): leads, follow-ups, memos and calls are owner-only and shape-checked. A memo can only be created as `uploaded`, pointing at the creator's own Storage path. Afterwards the client may only change `status` (applied/dismissed), `leadId` and `updatedAt`. The transcript and extraction are written by the function alone.
+- **Storage** (`storage.rules`): `memos/{uid}/…` is readable and writable only by that user. Uploads must be `audio/*` and under 10 MB. Nothing can be overwritten or deleted from the client.
 
 ## Run it
 
 ```bash
-npm install
-npm run emulators            # Auth :4723, Firestore :4724
-npx ng serve --port 4721     # http://127.0.0.1:4721
-npm run test:rules           # 11 security-rules tests (starts its own emulator; stop `npm run emulators` first)
-npm run test:rules:live      # same tests against already-running emulators (clears their data)
-npx ng test --watch=false    # Angular unit test
+npm install && (cd functions && npm install && npx tsc -p .)
+ANTHROPIC_API_KEY=… npm run emulators   # Auth 4723, Firestore 4724, Functions 4728, Storage 4729
+npx ng serve --port 4721                 # http://localhost:4721
+npm run test:rules        # 23 rules tests (Firestore + Storage); starts its own emulators, so stop the others first
+npx ng test --watch=false # 11 Angular unit tests (planApply, queue, stats, sign-in)
+(cd functions && npx vitest run)   # 7 tests for the extraction parser and fallback
 ```
 
-Needs Node 22 and Java 21+ (for the emulators).
+Needs Node 22, Java 21+ (emulators), Python with `faster-whisper` and `numpy`, and ffmpeg.
+Set `STT_PYTHON` to that Python and `FFMPEG` to ffmpeg if they are not at the defaults.
+
+## Production build and Lighthouse
+
+`ng build` gives a 117 kB (gzip) initial bundle. Only Firebase App + Auth load up front.
+Firestore and Storage are provided by the lazily loaded signed-in routes (`crm.routes.ts`),
+and every screen is its own lazy chunk. Budgets: initial 500 kB warn / 600 kB error.
+There is a title per route, a meta description, a manifest, icons, theme-color and robots.txt.
+Fonts (Inter, JetBrains Mono) and the logo are self-hosted, so there are no third-party requests.
+
+Lighthouse 13 against the production build (gzip static server), on the sign-in page and on
+the signed-in leads page:
+
+| Page | Device | Performance | Accessibility | Best Practices | SEO |
+|---|---|---|---|---|---|
+| /login | desktop | 100 | 100 | 100 | 100 |
+| /login | mobile | 100 | 100 | 100 | 100 |
+| /leads (signed in) | desktop | 100 | 100 | 100 | 100 |
+| /leads (signed in) | mobile | 100 | 100 | 100 | 100 |
+
+## Brand
+
+The product name is "BuildBridge CRM". It uses the BuildBridge tokens (field `#0A1020`, gold
+`#E8A838` used only for the primary action, focus, the current step and status dots, 2px
+control radii, tone-and-hairline depth with no shadows, Inter plus JetBrains Mono labels). One
+deviation: `ink-faint` is lightened from `#7D8AA2` to `#8D99B0` so that small text clears the
+contrast ratio on `surface-2`.
+
+## Coming from React + Supabase
+
+| React / Supabase (original) | Angular / Firebase (this repo) |
+|---|---|
+| Function components + hooks | Standalone `@Component` classes; `signal()`, `computed()`, `effect()` |
+| Context / props for shared state | `@Injectable` store (`CrmStore`) provided on the signed-in route, `inject()` |
+| React Router + `lazy()` | Angular Router, `loadComponent` / `loadChildren`, route `title`, guards |
+| JSX `{cond && …}`, `.map()` | `@if`, `@for (…; track id)`, `@let` |
+| Postgres tables (`leads`, follow-ups, memos) | Firestore collections `leads`, `followUps`, `memos` |
+| Row-level security policies | `firestore.rules` + `storage.rules`, tested with `@firebase/rules-unit-testing` |
+| Supabase realtime | `collectionData()` live listeners exposed as signals (`toSignal`) |
+| Supabase Storage bucket | Firebase Storage (`uploadBytes`) |
+| Hub-side Python worker polling the memo table | Storage-triggered Cloud Function that runs the same faster-whisper settings |
+| Server proxy route for AI extraction | The same Cloud Function calls Claude with the Anthropic SDK |
+| `supabase start` | Firebase Local Emulator Suite |
 
 ## Layout
 
 ```
-src/app/app.ts              shell: sign-in or desk, from the live auth state
-src/app/login/login.ts      email/password form
-src/app/desk/desk.{ts,html} log a call, callback queue, stats
-src/app/data/call.service.ts Firestore reads and writes
-firestore.rules             who may read and write what
-tests/firestore.rules.test.ts rules tests
+src/app/crm/crm.ts            domain types, labels and pure logic (planApply, stats, queue)
+src/app/crm/crm.store.ts      Firestore/Storage reads and writes as signals
+src/app/crm.routes.ts         lazy signed-in routes + Firestore/Storage providers
+src/app/shell/shell.ts        sidebar / bottom-tab app shell
+src/app/{leads,follow-ups,stats,memos,desk,login}/  screens
+functions/src/                Cloud Function, prompt, extraction parser
+functions/stt/transcribe.py   faster-whisper helper
+firestore.rules, storage.rules, tests/   rules + rules tests
 ```
-
-## Coming from React + Supabase
-
-| React / Supabase | Angular / Firebase (this repo) |
-|---|---|
-| Function components + hooks | Classes with `@Component`; state in `signal()`, derived state in `computed()` |
-| `useContext` / props drilling for services | `@Injectable` services + `inject()` (built-in dependency injection) |
-| JSX `{cond && …}`, `.map()` | Template `@if`, `@for (… ; track id)` |
-| Postgres rows and SQL | Firestore documents in collections; queries with `where` / `orderBy` |
-| Row-level security policies | `firestore.rules` (`allow read: if …`) |
-| Supabase realtime channel | `collectionData()` live listener |
-| `supabase start` local stack | Firebase Local Emulator Suite |
