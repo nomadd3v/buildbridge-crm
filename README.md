@@ -57,7 +57,7 @@ Needs Node 22, Java 21+ (emulators), Python with `faster-whisper` and `numpy`, a
 Put `STT_PYTHON=/path/to/that/python` in `functions/.env.local` (git-ignored); set `FFMPEG` if ffmpeg is not at `~/.local/bin/ffmpeg`.
 
 Last full check (2026-12-16, production build): create account, load the sample book, reload
-(no false empty state), upload a memo, transcribed by faster-whisper on the hub, extracted by
+(no false empty state), upload a memo, transcribed by faster-whisper on a self-hosted server, extracted by
 claude-haiku-5-5, "Save to CRM" filled contact, phone, priority, fixes and notes and moved the
 lead to Visited; a second memo through "Skip AI" saved the raw transcript to the activity log.
 The CSP in `serve.json` allows the emulators on both `localhost` and `127.0.0.1`.
@@ -86,10 +86,10 @@ created once and never changed, so the sample data cannot be loaded twice.
 Lighthouse 13.8 (Node API, headless Chrome, default simulated throttling) against the
 production build served gzip with a CSP (`autoCsp` hashes the inline loader; no violations
 logged), on the sign-in page and on the signed-in leads page with data loaded. Three runs per
-page and device, each started only when the hub's 1-minute load was under 4 (it is a shared
+page and device, each started only when the build server's 1-minute load was under 4 (it is a shared
 12-core box that idles at 4-7). Reports: the median run per page and device.
 
-Final run, 2026-12-16 (hub load 3.4-3.9 at each start):
+Final run, 2026-12-16 (server load 3.4-3.9 at each start):
 
 | Page | Device | Performance (median; runs) | TBT ms (runs) | Accessibility | Best Practices | SEO |
 |---|---|---|---|---|---|---|
