@@ -10,7 +10,9 @@
     "emulators": "firebase emulators:start --project demo-call-desk",
     "test:rules": "firebase emulators:exec --only firestore,storage --project demo-call-desk \"vitest run --config tests/vitest.config.mts\"",
     "test:rules:live": "vitest run --config tests/vitest.config.mts",
-    "serve:prod": "serve -c \"$PWD/serve.json\" -l 4730 dist/angular-firebase-spike/browser"
+    "serve:prod": "serve -c \"$PWD/serve.json\" -l 4730 dist/angular-firebase-spike/browser",
+    "build:android": "ng build -c android && npx cap sync android",
+    "apk": "npm run build:android && cd android && ./gradlew assembleDebug"
   },
   "private": true,
   "packageManager": "npm@10.9.8",
@@ -22,6 +24,8 @@
     "@angular/forms": "^22.3.0",
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
+    "@capacitor/android": "9.2.0",
+    "@capacitor/core": "9.2.0",
     "firebase": "^13.5.1",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
@@ -30,6 +34,8 @@
     "@angular/build": "^22.3.1",
     "@angular/cli": "^22.3.1",
     "@angular/compiler-cli": "^22.3.0",
+    "@capacitor/assets": "4.0.0",
+    "@capacitor/cli": "9.2.0",
     "@firebase/rules-unit-testing": "^6.0.0",
     "firebase-tools": "^15.40.0",
     "jsdom": "^31.0.0",

@@ -57,6 +57,30 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "android": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "600kB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                },
+                {
+                  "type": "bundle",
+                  "name": "crm-routes",
+                  "maximumWarning": "60kB",
+                  "maximumError": "100kB"
+                }
+              ],
+              "outputHashing": "all",
+              "define": {
+                "EMULATOR_HOST_OVERRIDE": "'100.67.101.28'"
+              }
             }
           },
           "defaultConfiguration": "production"
