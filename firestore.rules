@@ -1,0 +1,34 @@
+rules_version = '2';
+
+// Call Desk security rules.
+// Each agent may only see and change the calls they logged themselves.
+// This is Firestore's version of Postgres row-level security (RLS).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isOwner(data) { return signedIn() && data.ownerId == request.auth.uid; }
+
+    // Shape check for a new or edited call, so the client cannot write junk.
+    function validCall(d) {
+      return d.keys().hasOnly(['ownerId', 'guestName', 'destination', 'outcome', 'callbackAt', 'notes', 'createdAt'])
+        && d.guestName is string && d.guestName.size() > 0 && d.guestName.size() <= 80
+        && d.destination is string && d.destination.size() <= 80
+        && d.outcome in ['booked', 'callback', 'no-sale']
+        && (d.notes == null || (d.notes is string && d.notes.size() <= 500))
+        && (d.outcome != 'callback' || d.callbackAt is timestamp);
+    }
+
+    match /calls/{callId} {
+      allow read, delete: if isOwner(resource.data);
+      allow create: if isOwner(request.resource.data)
+        && validCall(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      // Owner may update, but may not hand the call to someone else or rewrite its time.
+      allow update: if isOwner(resource.data)
+        && validCall(request.resource.data)
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.createdAt == resource.data.createdAt;
+    }
+  }
+}
