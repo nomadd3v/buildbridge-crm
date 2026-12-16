@@ -67,8 +67,8 @@ Lighthouse 13.8 (Node API, headless Chrome) against the production build served 
 CSP (`autoCsp` hashes the inline loader; no violations logged), on the sign-in page and on the
 signed-in leads page with data loaded. Mobile Performance moves between 97 and 100 from run to
 run on a shared box; what it loses is total blocking time under 4x CPU throttling (120-180 ms).
-Cumulative layout shift is 0: the marker headline sits in a fixed-height line so the late font
-cannot move the form.
+Cumulative layout shift is 0.0007 on mobile sign-in: the marker headline sits in a fixed-height
+line so the late font cannot move the form.
 
 | Page | Device | Performance | Accessibility | Best Practices | SEO |
 |---|---|---|---|---|---|
@@ -89,8 +89,8 @@ the site's text mark ("Buil d/b ridge", pink seam), and the icons are the yellow
 Contrast rules followed in the app: yellow, lime and cyan are only ever fills or shadows behind
 ink text, never text. Pink is used for fills, dots and the logo seam (large bold text, 3.3:1);
 pink as small text would use `#d6176f`. Secondary text is `#4b4f5c` and `#5a5f6e` (at least
-5.9:1 on cream). Errors are `#c01d1d`. axe `color-contrast` passes on every screen at desktop
-and phone widths.
+5.9:1 on cream). Errors are `#c01d1d`. axe `color-contrast` passes on every route (leads, lead
+detail, follow-ups, pipeline, memos, memo review, call log) at 1280 and 390 px wide.
 
 ## Coming from React + Supabase
 

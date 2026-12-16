@@ -11,8 +11,8 @@ import { isoDay } from '../crm/crm';
   template: `
     <a class="skip" href="#main">Skip to content</a>
     <aside class="side" aria-label="Main">
-      <a routerLink="/leads" class="brand" aria-label="BuildBridge CRM home">
-        <span class="logo" aria-hidden="true">Buil<span class="seam">d<i></i><b>b</b></span>ridge</span>
+      <a routerLink="/leads" class="brand">
+        <span class="sr-only">BuildBridge</span><span class="logo" aria-hidden="true">Buil<span class="seam">d<i></i><b>b</b></span>ridge</span>
         <span class="crm">CRM</span>
       </a>
       <nav>
@@ -31,7 +31,7 @@ import { isoDay } from '../crm/crm';
     </aside>
     <div class="main-col">
       <header class="top">
-        <a routerLink="/leads" class="top-mark logo" aria-label="BuildBridge CRM home"><span aria-hidden="true">Buil<span class="seam">d<i></i><b>b</b></span>ridge</span></a>
+        <a routerLink="/leads" class="top-mark logo"><span class="sr-only">BuildBridge CRM home</span><span aria-hidden="true">Buil<span class="seam">d<i></i><b>b</b></span>ridge</span></a>
         <span class="label sample">Sample data only</span>
         <a class="btn btn-sm btn-primary" routerLink="/memos">Record memo</a>
       </header>
