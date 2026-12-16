@@ -115,22 +115,22 @@ import { OutcomeSheet } from './outcome-sheet';
     .back { justify-self: start; padding-left: 0; }
     .stages ol { list-style: none; margin: 0; padding: var(--s3) var(--s4); display: flex; gap: var(--s2); overflow-x: auto; }
     .step { display: inline-flex; align-items: center; gap: var(--s2); min-height: 36px; padding: 0 var(--s3); white-space: nowrap;
-      background: none; border: 1px solid transparent; border-radius: var(--r1); color: var(--bb-ink-muted); font: 500 var(--t-small) var(--bb-font-sans); cursor: pointer; }
-    .step:hover { color: var(--bb-ink); border-color: var(--bb-line-strong); }
-    .node { width: 9px; height: 9px; border: 1px solid var(--bb-edge); }
-    .step[aria-current="step"] { color: var(--bb-ink); border-color: var(--bb-ink); }
-    .step[aria-current="step"] .node { background: var(--bb-gold); border-color: var(--bb-gold); }
+      background: none; border: 2px solid transparent; border-radius: var(--pill); color: var(--muted); font: 600 var(--t-small) var(--sans); cursor: pointer; }
+    .step:hover { color: var(--ink); border-color: var(--ink); }
+    .node { width: 10px; height: 10px; border: 2px solid var(--ink); border-radius: var(--pill); }
+    .step[aria-current="step"] { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+    .step[aria-current="step"] .node { background: var(--pink); border-color: var(--paper); }
     .cols { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--s4); align-items: start; }
     .side { display: grid; gap: var(--s4); }
     .wide { grid-column: 1 / -1; }
     .grow { flex: 1; }
     .plain { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
     .plain li { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); }
-    .fu { display: grid; grid-template-columns: 96px 1fr auto; gap: var(--s3); align-items: center; padding: var(--s3) var(--s4); border-bottom: 1px solid var(--bb-line); }
+    .fu { display: grid; grid-template-columns: 96px 1fr auto; gap: var(--s3); align-items: center; padding: var(--s3) var(--s4); border-bottom: 2px solid var(--rule); }
     .fu.done { opacity: 0.65; }
-    .late { color: var(--bb-error); }
+    .late { color: var(--err); }
     .timeline { list-style: none; margin: 0; padding: var(--s4); display: grid; gap: var(--s3); }
-    .timeline li { display: grid; gap: 2px; padding-left: var(--s3); border-left: 1px solid var(--bb-line-strong); }
+    .timeline li { display: grid; gap: 2px; padding-left: var(--s3); border-left: 3px solid var(--pink); }
     @media (max-width: 960px) { .cols { grid-template-columns: 1fr; } }
   `,
 })
@@ -182,7 +182,7 @@ export class LeadDetail {
     const l = this.lead();
     if (!l || l.stage === s) return;
     const label = STAGES.find((x) => x.key === s)!.label;
-    return this.store.updateLead(l.id, { stage: s, activities: [...l.activities, { at: new Date().toISOString(), kind: 'stage', text: `Stage → ${label}` }] });
+    return this.store.updateLead(l.id, { stage: s, activities: [...l.activities, { at: new Date().toISOString(), kind: 'stage', text: `Stage set to ${label}` }] });
   }
   addFix(text: string) {
     const l = this.lead();

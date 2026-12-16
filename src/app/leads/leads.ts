@@ -104,8 +104,8 @@ import { BUSINESS_SEGMENTS, Lead, PRIORITIES, Priority, STAGES, Stage, blankLead
     .name { display: grid; min-width: 0; }
     .name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .value { text-align: right; }
-    .due { color: var(--bb-ink-muted); text-align: right; }
-    .due.late { color: var(--bb-error); }
+    .due { color: var(--muted); text-align: right; }
+    .due.late { color: var(--err); }
     .board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, 1fr); gap: var(--s3); overflow-x: auto; padding-bottom: var(--s2); }
     .col { align-self: start; }
     .card { display: grid; gap: 4px; }

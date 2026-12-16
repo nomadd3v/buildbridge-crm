@@ -77,16 +77,18 @@ const MAX_BYTES = 10 * 1024 * 1024;
   styles: `
     .capture { padding: var(--s5); display: grid; gap: var(--s4); justify-items: start; }
     .rec { display: inline-flex; align-items: center; gap: var(--s3); min-height: 56px; padding: 0 var(--s5);
-      background: var(--bb-gold); color: var(--bb-on-gold); border: 0; border-radius: var(--r1); font: 650 1rem var(--bb-font-sans); cursor: pointer; }
-    .rec:hover { background: var(--bb-gold-hover); }
-    .rec.on { background: var(--bb-surface-2); color: var(--bb-ink); outline: 1px solid var(--bb-error); }
-    .rec-dot { width: 12px; height: 12px; border-radius: var(--pill); background: var(--bb-on-gold); }
-    .rec.on .rec-dot { background: var(--bb-error); animation: pulse 1s ease-in-out infinite; }
+      background: var(--yellow); color: var(--ink); border: var(--line); border-radius: var(--pill); box-shadow: 4px 4px 0 var(--ink); font: 800 1.05rem var(--sans); cursor: pointer;
+      transition: transform var(--fast), box-shadow var(--fast); }
+    .rec:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+    .rec:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+    .rec.on { background: var(--card); border-color: var(--err); box-shadow: 4px 4px 0 var(--err); }
+    .rec-dot { width: 12px; height: 12px; border-radius: var(--pill); background: var(--ink); }
+    .rec.on .rec-dot { background: var(--err); animation: pulse 1s ease-in-out infinite; }
     @keyframes pulse { 50% { opacity: 0.3; } }
-    .timer { font-family: var(--bb-font-mono); }
+    .timer { font-family: var(--sans); }
     .opts { display: flex; flex-wrap: wrap; gap: var(--s4); align-items: center; }
     .upload { position: relative; }
-    .upload:focus-within { outline: 2px solid var(--bb-gold); outline-offset: 2px; }
+    .upload:focus-within { outline: 3px solid var(--violet); outline-offset: 3px; border-radius: var(--pill); }
     .memo { grid-template-columns: 190px minmax(0, 1fr) auto; }
     li.memo { display: grid; gap: var(--s3); align-items: center; padding: var(--s3) var(--s4); }
     .what { display: grid; min-width: 0; }

@@ -10,14 +10,14 @@ import { Auth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from
   template: `
     <main class="wrap">
       <section class="pitch" aria-labelledby="pitch-h">
-        <img src="brand/wordmark-clear.svg" alt="BuildBridge" width="172" height="40" class="wordmark" />
-        <h1 id="pitch-h"><span class="before">Field notes.</span> Filled in.</h1>
+        <p class="logo big"><span class="sr-only">BuildBridge CRM</span><span aria-hidden="true">Buil<span class="seam">d<i></i><b>b</b></span>ridge</span><span class="crm" aria-hidden="true">CRM</span></p>
+        <h1 id="pitch-h">Field notes. <span class="marker">Filled in.</span></h1>
         <p>Talk through the visit on the way back to the car. The memo is transcribed, the lead is filled in, and you confirm every change before it is saved.</p>
-        <ul class="label">
+        <ul class="kick">
           <li>Leads and pipeline</li><li>Follow-up queue</li><li>Voice memo to CRM</li>
         </ul>
       </section>
-      <form class="panel card" [formGroup]="form" (ngSubmit)="signIn()" aria-labelledby="signin-h">
+      <form class="panel pop card" [formGroup]="form" (ngSubmit)="signIn()" aria-labelledby="signin-h">
         <h2 id="signin-h">Sign in to BuildBridge CRM</h2>
         <label class="field"><span>Email</span><input class="input" type="email" formControlName="email" autocomplete="username" /></label>
         <label class="field"><span>Password</span><input class="input" type="password" formControlName="password" autocomplete="current-password" /></label>
@@ -31,21 +31,22 @@ import { Auth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from
     </main>
   `,
   styles: `
-    .wrap { min-height: 100dvh; display: grid; grid-template-columns: 5fr 7fr; align-items: center; gap: 0;
-      max-width: 1180px; margin: 0 auto; padding: var(--s6) var(--s5); }
-    .pitch { display: grid; gap: var(--s4); padding-right: var(--s6); border-right: 2px solid var(--bb-gold); }
-    .wordmark { height: 36px; width: auto; }
-    h1 { font-size: clamp(2rem, 4vw, 3.25rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
-    .before { color: var(--bb-ink-faint); }
-    .pitch p { color: var(--bb-ink-muted); max-width: 42ch; }
-    .pitch ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s2); }
-    .pitch li::before { content: "→ "; color: var(--bb-ink-faint); }
-    .card { padding: var(--s6); display: grid; gap: var(--s4); margin-left: var(--s6); max-width: 460px; width: 100%; }
-    .actions { display: flex; gap: var(--s2); flex-wrap: wrap; }
+    .wrap { min-height: 100dvh; display: grid; grid-template-columns: 6fr 5fr; align-items: center; gap: var(--s7);
+      max-width: 1120px; margin: 0 auto; padding: var(--s6) var(--s5); }
+    .pitch { display: grid; gap: var(--s4); }
+    .big { font-size: 1.6rem; gap: var(--s2); }
+    .crm { font: 800 0.75rem/1 var(--sans); letter-spacing: 0.12em; background: var(--ink); color: var(--paper); border-radius: var(--pill); padding: 5px 8px; align-self: center; }
+    h1 { font-size: clamp(2.4rem, 5.4vw, 4rem); line-height: 1.02; margin-top: var(--s3); }
+    /* fixed box so the late-loading marker font cannot shift the form below */
+    h1 .marker { color: var(--violet); display: block; white-space: nowrap; height: 1.15em; line-height: 1.15; margin-top: 0.05em; }
+    .pitch > p:not(.logo) { color: var(--body); font-size: 1.0625rem; max-width: 40ch; }
+    .kick { list-style: none; padding: 0; margin: var(--s2) 0 0; display: flex; flex-wrap: wrap; gap: var(--s2); }
+    .kick li { font: 700 var(--t-label)/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; border: 2px solid var(--ink); border-radius: var(--pill); padding: 7px 11px; }
+    .card { --c: var(--pink); padding: var(--s6); display: grid; gap: var(--s4); max-width: 440px; width: 100%; justify-self: end; }
+    .actions { display: flex; gap: var(--s3); flex-wrap: wrap; }
     @media (max-width: 860px) {
-      .wrap { grid-template-columns: 1fr; gap: var(--s5); padding: var(--s5) var(--s4); align-content: start; }
-      .pitch { border-right: 0; border-bottom: 2px solid var(--bb-gold); padding: 0 0 var(--s5); }
-      .card { margin: 0; padding: var(--s5); max-width: none; }
+      .wrap { grid-template-columns: 1fr; gap: var(--s6); padding: var(--s5) var(--s4) var(--s6); align-content: start; }
+      .card { padding: var(--s5); max-width: none; justify-self: stretch; }
     }
   `,
 })

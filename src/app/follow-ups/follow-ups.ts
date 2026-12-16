@@ -38,11 +38,11 @@ import { OutcomeSheet } from '../leads/outcome-sheet';
     <app-outcome-sheet />
   `,
   styles: `
-    .fu { display: grid; grid-template-columns: 100px 1fr auto; gap: var(--s3); align-items: center; padding: var(--s3) var(--s4); border-bottom: 1px solid var(--bb-line); }
+    .fu { display: grid; grid-template-columns: 100px 1fr auto; gap: var(--s3); align-items: center; padding: var(--s3) var(--s4); border-bottom: 2px solid var(--rule); }
     .what { display: grid; min-width: 0; }
     .what a { text-decoration: none; }
-    .what a:hover { text-decoration: underline; }
-    .late { color: var(--bb-error); }
+    .what a:hover { text-decoration: underline wavy var(--pink) 2px; text-underline-offset: 4px; }
+    .late { color: var(--err); }
     @media (max-width: 560px) { .fu { grid-template-columns: 1fr auto; } .fu > .num { grid-column: 1 / -1; } }
   `,
 })

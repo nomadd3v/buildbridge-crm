@@ -52,7 +52,7 @@ import { FOLLOW_UP_TYPES, FollowUpType, Lead, OUTCOME_CHIPS, addDays, isoDay } f
   styles: `
     .body { display: grid; gap: var(--s4); padding: var(--s5); }
     .head { display: grid; gap: 2px; }
-    .next { border: 1px solid var(--bb-line); padding: var(--s3) var(--s4) var(--s4); margin: 0; display: grid; gap: var(--s3); }
+    .next { border: 2px dashed var(--ink); border-radius: var(--r1); padding: var(--s3) var(--s4) var(--s4); margin: 0; display: grid; gap: var(--s3); }
     .next legend { padding: 0 var(--s1); }
   `,
 })

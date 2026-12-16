@@ -12,8 +12,8 @@ import { isoDay } from '../crm/crm';
     <a class="skip" href="#main">Skip to content</a>
     <aside class="side" aria-label="Main">
       <a routerLink="/leads" class="brand" aria-label="BuildBridge CRM home">
-        <img src="brand/wordmark-clear.svg" alt="BuildBridge" width="138" height="32" />
-        <span class="label">CRM</span>
+        <span class="logo" aria-hidden="true">Buil<span class="seam">d<i></i><b>b</b></span>ridge</span>
+        <span class="crm">CRM</span>
       </a>
       <nav>
         @for (n of nav; track n.path) {
@@ -31,9 +31,9 @@ import { isoDay } from '../crm/crm';
     </aside>
     <div class="main-col">
       <header class="top">
-        <img class="top-mark" src="brand/favicon.svg" alt="" width="28" height="28" />
+        <a routerLink="/leads" class="top-mark logo" aria-label="BuildBridge CRM home"><span aria-hidden="true">Buil<span class="seam">d<i></i><b>b</b></span>ridge</span></a>
         <span class="label sample">Sample data only</span>
-        <a class="btn btn-sm" routerLink="/memos">Record memo</a>
+        <a class="btn btn-sm btn-primary" routerLink="/memos">Record memo</a>
       </header>
       @if (store.error()) { <p class="alert" role="alert">{{ store.error() }}</p> }
       <main id="main" tabindex="-1"><router-outlet /></main>
@@ -41,45 +41,45 @@ import { isoDay } from '../crm/crm';
   `,
   styles: `
     :host { display: grid; grid-template-columns: var(--sidebar) 1fr; min-height: 100dvh; }
-    .skip { position: absolute; left: -9999px; top: 8px; z-index: 10; background: var(--bb-gold); color: var(--bb-on-gold); padding: 8px 12px; }
+    .skip { position: absolute; left: -9999px; top: 8px; z-index: 10; background: var(--yellow); color: var(--ink); border: var(--line); border-radius: var(--pill); padding: 8px 14px; font-weight: 700; }
     .skip:focus { left: 8px; }
     .side { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; gap: var(--s5);
-      padding: var(--s5) var(--s3); background: var(--bb-field); border-right: 1px solid var(--bb-line-strong); }
-    .brand { display: flex; align-items: center; gap: var(--s2); padding: 0 var(--s2); text-decoration: none; }
-    .brand img { height: 26px; width: auto; }
-    nav { display: grid; gap: 2px; }
-    nav a { display: flex; align-items: center; gap: var(--s3); min-height: 40px; padding: 0 var(--s3); border-radius: var(--r1);
-      color: var(--bb-ink-muted); text-decoration: none; font-weight: 500; position: relative;
+      padding: var(--s5) var(--s3); background: var(--paper); border-right: var(--line); }
+    .brand { display: flex; align-items: center; gap: var(--s2); padding: var(--s1) var(--s2) 0; text-decoration: none; color: var(--ink); }
+    .crm { font: 800 0.6875rem/1 var(--sans); letter-spacing: 0.12em; background: var(--ink); color: var(--paper); border-radius: var(--pill); padding: 4px 7px; }
+    nav { display: grid; gap: 4px; }
+    nav a { display: flex; align-items: center; gap: var(--s3); min-height: 40px; padding: 0 var(--s3); border-radius: var(--pill);
+      color: var(--ink); text-decoration: none; font-weight: 600; position: relative;
       transition: background var(--fast) var(--ease), color var(--fast) var(--ease); }
-    nav a:hover { background: var(--bb-surface); color: var(--bb-ink); }
-    nav a.active { background: var(--bb-surface-2); color: var(--bb-ink); }
-    nav a.active::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 2px; background: var(--bb-gold); }
-    nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+    nav a:hover { background: var(--wash); }
+    nav a.active { background: var(--ink); color: var(--paper); }
+    nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
     .badge { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--pill); display: inline-grid; place-items: center;
-      font: 600 11px/1 var(--bb-font-sans); background: var(--bb-gold); color: var(--bb-on-gold); }
-    .me { margin-top: auto; display: grid; gap: var(--s2); padding: var(--s3) var(--s2) 0; border-top: 1px solid var(--bb-line); }
+      font: 800 11px/1 var(--sans); background: var(--yellow); color: var(--ink); border: 1.5px solid var(--ink); }
+    .me { margin-top: auto; display: grid; gap: var(--s2); padding: var(--s3) var(--s2) 0; border-top: 2px solid var(--rule); }
     .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .me .btn { justify-self: start; padding-left: 0; }
     .main-col { min-width: 0; display: flex; flex-direction: column; }
     .top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: var(--s3); justify-content: flex-end;
-      min-height: 56px; padding: 0 var(--s5); background: var(--bb-field); border-bottom: 1px solid var(--bb-line); }
-    .top-mark { display: none; margin-right: auto; }
+      min-height: 56px; padding: 0 var(--s5); background: var(--paper); border-bottom: 2px solid var(--rule); }
+    .top-mark { display: none; margin-right: auto; font-size: 1.2rem; }
     .sample { margin-right: auto; }
     main { flex: 1; outline: none; }
     .alert { margin: var(--s4) var(--s5) 0; }
     @media (max-width: 860px) {
       :host { grid-template-columns: 1fr; padding-bottom: 64px; }
       .side { position: fixed; inset: auto 0 0 0; height: 64px; z-index: 5; flex-direction: row; padding: 0; gap: 0;
-        border-right: 0; border-top: 1px solid var(--bb-line-strong); }
+        border-right: 0; border-top: var(--line); }
       .brand, .me { display: none; }
       nav { display: flex; width: 100%; }
+      nav { gap: 0; }
       nav a { flex: 1; flex-direction: column; justify-content: center; gap: 2px; min-height: 64px; padding: 0; font-size: 11px; border-radius: 0; }
-      nav a.active::before { left: 25%; right: 25%; top: 0; bottom: auto; width: auto; height: 2px; }
       .badge { position: absolute; top: 6px; left: calc(50% + 6px); margin: 0; }
       .top { padding: 0 var(--s4); }
-      .top-mark { display: block; }
+      .top-mark { display: inline-flex; }
       .sample { margin-right: 0; }
     }
+    @media (max-width: 480px) { .top .btn { display: none; } }
   `,
 })
 export class Shell {

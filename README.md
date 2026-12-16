@@ -61,27 +61,36 @@ Put `STT_PYTHON=/path/to/that/python` in `functions/.env.local` (git-ignored); s
 Firestore and Storage are provided by the lazily loaded signed-in routes (`crm.routes.ts`),
 and every screen is its own lazy chunk. Budgets: initial 500 kB warn / 600 kB error.
 There is a title per route, a meta description, a manifest, icons, theme-color and robots.txt.
-Fonts (Inter, JetBrains Mono) and the logo are self-hosted, so there are no third-party requests.
+The fonts (Bricolage Grotesque and Permanent Marker) are self-hosted and the logo is live text, so there are no third-party requests.
 
 Lighthouse 13.8 (Node API, headless Chrome) against the production build served gzip with a
 CSP (`autoCsp` hashes the inline loader; no violations logged), on the sign-in page and on the
-signed-in leads page with data loaded. Two runs; mobile Performance moved between 99 and 100
-with total blocking time (110–150 ms under 4x CPU throttling on a shared box):
+signed-in leads page with data loaded. Mobile Performance moves between 97 and 100 from run to
+run on a shared box; what it loses is total blocking time under 4x CPU throttling (120-180 ms).
+Cumulative layout shift is 0: the marker headline sits in a fixed-height line so the late font
+cannot move the form.
 
 | Page | Device | Performance | Accessibility | Best Practices | SEO |
 |---|---|---|---|---|---|
 | /login | desktop | 100 | 100 | 100 | 100 |
-| /login | mobile | 99–100 | 100 | 100 | 100 |
+| /login | mobile | 98-100 | 100 | 100 | 100 |
 | /leads (signed in) | desktop | 100 | 100 | 100 | 100 |
-| /leads (signed in) | mobile | 99–100 | 100 | 100 | 100 |
+| /leads (signed in) | mobile | 97-99 | 100 | 100 | 100 |
 
 ## Brand
 
-The product name is "BuildBridge CRM". It uses the BuildBridge tokens (field `#0A1020`, gold
-`#E8A838` used only for the primary action, focus, the current step and status dots, 2px
-control radii, tone-and-hairline depth with no shadows, Inter plus JetBrains Mono labels). One
-deviation: `ink-faint` is lightened from `#7D8AA2` to `#8D99B0` so that small text clears the
-contrast ratio on `surface-2`.
+The product name is "BuildBridge CRM". It uses the current BuildBridge theme, the one on
+buildbridge.agency: ink `#14161f` on cream `#fbf8f1`, Bricolage Grotesque (800 for headings),
+pill buttons with a 2.5px ink edge, white cards with 14px corners, and hard offset shadows in
+the accent colours (yellow `#ffe600`, pink `#ff2e88`, cyan `#19d3ff`, lime `#b6ff2e`). Focus
+rings are violet `#7b3cff`. Permanent Marker appears once, on the sign-in headline. The logo is
+the site's text mark ("Buil d/b ridge", pink seam), and the icons are the yellow b/b mark.
+
+Contrast rules followed in the app: yellow, lime and cyan are only ever fills or shadows behind
+ink text, never text. Pink is used for fills, dots and the logo seam (large bold text, 3.3:1);
+pink as small text would use `#d6176f`. Secondary text is `#4b4f5c` and `#5a5f6e` (at least
+5.9:1 on cream). Errors are `#c01d1d`. axe `color-contrast` passes on every screen at desktop
+and phone widths.
 
 ## Coming from React + Supabase
 
