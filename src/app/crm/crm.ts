@@ -177,7 +177,7 @@ export function planApply(
   const summary = take('summary', x.summary) || transcript.trim();
   const statusLabel = visitStatusLabel(status);
   const noteLine = [statusLabel, summary].filter(Boolean).join(' — ');
-  if (noteLine) patch.notes = [base.notes.trim(), `${at.slice(0, 10)} ${noteLine}`].filter(Boolean).join('\n');
+  if (noteLine) patch.notes = [base.notes.trim(), `${isoDay(now)} ${noteLine}`].filter(Boolean).join('\n');
   patch.activities = [...base.activities, { at, kind: 'memo', text: `Voice memo: ${noteLine || 'saved'}` }];
   patch.lastContact = at;
 

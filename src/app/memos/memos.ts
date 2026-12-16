@@ -6,7 +6,8 @@ import { MEMO_STATUS, Memo, MemoStatus } from '../crm/crm';
 
 interface Pending { key: number; blob: Blob; ext: string; durationMs: number; lat: number | null; lng: number | null; source: 'recorded' | 'uploaded'; error: string }
 
-const EXT: Record<string, string> = { 'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/mpeg': 'mp3', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/aac': 'aac' };
+const EXT: Record<string, string> = { 'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/mpeg': 'mp3', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/aac': 'aac', 'video/webm': 'webm', 'video/mp4': 'm4a' };
+const AUDIO_TYPE: Record<string, string> = { webm: 'audio/webm', ogg: 'audio/ogg', m4a: 'audio/mp4', mp3: 'audio/mpeg', wav: 'audio/wav', aac: 'audio/aac' };
 const extFor = (type: string, name = '') => EXT[type.split(';')[0]] ?? (name.split('.').pop() ?? '').toLowerCase();
 const MAX_BYTES = 10 * 1024 * 1024;
 
@@ -152,12 +153,14 @@ export class Memos implements OnDestroy {
     const file = input.files?.[0];
     input.value = '';
     if (!file) return;
+    // Browsers often label .webm/.m4a as video/*; go by the extension and re-label it as audio.
     const ext = extFor(file.type, file.name);
-    if (!file.type.startsWith('audio/') || !Object.values(EXT).includes(ext)) { this.micError.set('Choose an audio file (webm, ogg, m4a, mp3, wav or aac).'); return; }
+    if (!/^(audio|video)\//.test(file.type || 'audio/') || !Object.values(EXT).includes(ext)) { this.micError.set('Choose an audio file (webm, ogg, m4a, mp3, wav or aac).'); return; }
     if (file.size >= MAX_BYTES) { this.micError.set('That file is over 10 MB. Trim it and try again.'); return; }
     this.micError.set('');
     const pos = this.useGps() ? await this.locate() : null;
-    await this.send({ key: Date.now(), blob: file, ext, durationMs: 0, lat: pos?.coords.latitude ?? null, lng: pos?.coords.longitude ?? null, source: 'uploaded', error: '' });
+    const blob = new Blob([file], { type: AUDIO_TYPE[ext] });
+    await this.send({ key: Date.now(), blob, ext, durationMs: 0, lat: pos?.coords.latitude ?? null, lng: pos?.coords.longitude ?? null, source: 'uploaded', error: '' });
   }
 
   protected retry(p: Pending) {

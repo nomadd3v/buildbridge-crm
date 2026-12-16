@@ -24,7 +24,7 @@ import { isoDay, pipelineStats } from '../crm/crm';
           <div class="kpi panel" [class.warn]="s.overdueFollowUps > 0"><span class="label">Overdue Follow-ups</span><b class="num">{{ s.overdueFollowUps }}</b></div>
         </section>
         <section class="panel" aria-labelledby="fn-h">
-          <div class="panel-head"><h2 id="fn-h">By stage</h2><span class="small faint">bar = share of all leads</span></div>
+          <div class="panel-head"><h2 id="fn-h">By stage</h2><span class="small faint">bar length = leads, relative to the busiest stage</span></div>
           <table class="funnel">
             <caption class="sr-only">Leads and value by stage</caption>
             <thead><tr><th scope="col">Stage</th><th scope="col" class="bar-col">Share</th><th scope="col">Leads</th><th scope="col">Value</th></tr></thead>

@@ -69,14 +69,14 @@ import {
               <div class="panel-body">
                 <div class="grid-2">
                   <label class="field"><span>Save to lead</span>
-                    <select class="select" [value]="leadChoice()" (change)="leadChoice.set($any($event.target).value)">
-                      <option value="new">New lead: {{ ex.business.name || 'Untitled lead' }}</option>
-                      @for (l of store.leads() ?? []; track l.id) { <option [value]="l.id">{{ l.name }}</option> }
+                    <select class="select" (change)="leadPick.set($any($event.target).value)">
+                      <option value="new" [selected]="leadChoice() === 'new'">New lead: {{ ex.business.name || 'Untitled lead' }}</option>
+                      @for (l of store.leads() ?? []; track l.id) { <option [value]="l.id" [selected]="leadChoice() === l.id">{{ l.name }}</option> }
                     </select></label>
                   <label class="field"><span>Visit outcome</span>
-                    <select class="select" [value]="visit()" (change)="visit.set($any($event.target).value)">
-                      <option value="">Not set</option>
-                      @for (v of statuses; track v.key) { <option [value]="v.key">{{ v.label }}</option> }
+                    <select class="select" (change)="visit.set($any($event.target).value)">
+                      <option value="" [selected]="visit() === ''">Not set</option>
+                      @for (v of statuses; track v.key) { <option [value]="v.key" [selected]="visit() === v.key">{{ v.label }}</option> }
                     </select></label>
                 </div>
                 <ul class="review">
@@ -129,7 +129,10 @@ export class MemoReview {
   protected readonly transcript = signal('');
   protected readonly x = signal<Extraction | null>(null);
   protected readonly accepted = signal<Set<ReviewKey>>(new Set());
-  protected readonly leadChoice = signal('new');
+  /** The rep's explicit pick; until then, the lead whose name matches the memo (or a new one). */
+  protected readonly leadPick = signal<string | null>(null);
+  protected readonly leadChoice = computed(() =>
+    this.leadPick() ?? matchLead(this.store.leads() ?? [], this.x()?.business.name ?? '')?.id ?? 'new');
   protected readonly visit = signal<VisitStatus | ''>('');
   protected readonly busy = signal(false);
   protected readonly error = signal('');
@@ -148,8 +151,6 @@ export class MemoReview {
         // Accept every non-blank field, except ones the extractor flagged as unsure.
         this.accepted.set(new Set(REVIEW_ROWS.map((r) => r.key).filter((k) => this.read(ex, k) && !ex.unsure.includes(k))));
         this.visit.set(ex.proposedStatus || 'come_back');
-        const match = matchLead(this.store.leads() ?? [], ex.business.name);
-        this.leadChoice.set(match?.id ?? 'new');
       }
     });
   }

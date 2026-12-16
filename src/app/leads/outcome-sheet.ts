@@ -14,8 +14,8 @@ import { FOLLOW_UP_TYPES, FollowUpType, Lead, OUTCOME_CHIPS, addDays, isoDay } f
             <span class="muted small">{{ l.name }}</span>
           </div>
           <label class="field"><span>Contact type</span>
-            <select class="select" [value]="type()" (change)="setType($any($event.target).value)">
-              @for (t of types; track t.key) { <option [value]="t.key">{{ t.label }}</option> }
+            <select class="select" (change)="setType($any($event.target).value)">
+              @for (t of types; track t.key) { <option [value]="t.key" [selected]="type() === t.key">{{ t.label }}</option> }
             </select>
           </label>
           @if (chips().length) {
@@ -32,9 +32,9 @@ import { FOLLOW_UP_TYPES, FollowUpType, Lead, OUTCOME_CHIPS, addDays, isoDay } f
             <legend class="label">Next follow-up</legend>
             <div class="grid-2">
               <label class="field"><span>Type</span>
-                <select class="select" [value]="nextType()" (change)="nextType.set($any($event.target).value)">
-                  <option value="">None</option>
-                  @for (t of types; track t.key) { <option [value]="t.key">{{ t.label }}</option> }
+                <select class="select" (change)="nextType.set($any($event.target).value)">
+                  <option value="" [selected]="nextType() === ''">None</option>
+                  @for (t of types; track t.key) { <option [value]="t.key" [selected]="nextType() === t.key">{{ t.label }}</option> }
                 </select></label>
               <label class="field"><span>Date</span>
                 <input class="input" type="date" [value]="nextDate()" (input)="nextDate.set($any($event.target).value)" [disabled]="!nextType()" /></label>
