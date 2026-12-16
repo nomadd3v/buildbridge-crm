@@ -53,7 +53,7 @@ npx ng test --watch=false # 11 Angular unit tests (planApply, queue, stats, sign
 ```
 
 Needs Node 22, Java 21+ (emulators), Python with `faster-whisper` and `numpy`, and ffmpeg.
-Set `STT_PYTHON` to that Python and `FFMPEG` to ffmpeg if they are not at the defaults.
+Put `STT_PYTHON=/path/to/that/python` in `functions/.env.local` (git-ignored); set `FFMPEG` if ffmpeg is not at `~/.local/bin/ffmpeg`.
 
 ## Production build and Lighthouse
 
@@ -63,15 +63,17 @@ and every screen is its own lazy chunk. Budgets: initial 500 kB warn / 600 kB er
 There is a title per route, a meta description, a manifest, icons, theme-color and robots.txt.
 Fonts (Inter, JetBrains Mono) and the logo are self-hosted, so there are no third-party requests.
 
-Lighthouse 13 against the production build (gzip static server), on the sign-in page and on
-the signed-in leads page:
+Lighthouse 13.8 (Node API, headless Chrome) against the production build served gzip with a
+CSP (`autoCsp` hashes the inline loader; no violations logged), on the sign-in page and on the
+signed-in leads page with data loaded. Two runs; mobile Performance moved between 99 and 100
+with total blocking time (110–150 ms under 4x CPU throttling on a shared box):
 
 | Page | Device | Performance | Accessibility | Best Practices | SEO |
 |---|---|---|---|---|---|
 | /login | desktop | 100 | 100 | 100 | 100 |
-| /login | mobile | 100 | 100 | 100 | 100 |
+| /login | mobile | 99–100 | 100 | 100 | 100 |
 | /leads (signed in) | desktop | 100 | 100 | 100 | 100 |
-| /leads (signed in) | mobile | 100 | 100 | 100 | 100 |
+| /leads (signed in) | mobile | 99–100 | 100 | 100 | 100 |
 
 ## Brand
 

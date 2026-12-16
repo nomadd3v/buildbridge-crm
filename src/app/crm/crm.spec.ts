@@ -2,7 +2,7 @@ import {
   Extraction, FollowUp, Lead, ReviewKey, blankLead, groupFollowUps, matchLead, outcomeNote, pipelineStats, planApply, rawExtraction, sampleLeads,
 } from './crm';
 
-const now = new Date('2026-12-15T15:00:00Z');
+const now = new Date(2026, 11, 15, 12); // local noon, so the local-date assertions hold in any time zone
 const lead = (p: Partial<Lead> = {}): Lead => ({
   ...blankLead('Harbor Lane Bakery'), id: 'l1', ownerId: 'u1', createdAt: '2026-12-01T00:00:00Z', updatedAt: '2026-12-01T00:00:00Z', ...p,
 });

@@ -3,7 +3,7 @@
 // memos/{uid}/{memoId}.{ext}. This trigger does the rest; the rep reviews and applies in the app.
 import { execFile } from "node:child_process";
 import { mkdtemp, rm } from "node:fs/promises";
-import { homedir, tmpdir } from "node:os";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { initializeApp } from "firebase-admin/app";
@@ -16,8 +16,8 @@ import { extract } from "./extract";
 initializeApp();
 const run = promisify(execFile);
 
-// The hub's existing faster-whisper venv. Overridable for other machines.
-const STT_PYTHON = process.env.STT_PYTHON || join(homedir(), ".local/share/vsi-voice-worker/.venv/bin/python");
+// Python with faster-whisper + numpy; set STT_PYTHON in functions/.env.local (not committed).
+const STT_PYTHON = process.env.STT_PYTHON || "python3";
 const STT_SCRIPT = join(__dirname, "../stt/transcribe.py");
 const PATH_RE = /^memos\/([^/]+)\/([A-Za-z0-9_-]+)\.(webm|ogg|m4a|mp4|mp3|wav|aac)$/;
 

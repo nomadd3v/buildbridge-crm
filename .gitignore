@@ -48,3 +48,4 @@ firestore-debug.log
 functions/node_modules/
 functions/lib/
 *-debug.log
+functions/.env.local
