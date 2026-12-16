@@ -1,0 +1,15 @@
+rules_version = '2';
+
+// Voice memo audio: each rep may write and read only their own folder.
+// Audio only, under 10 MB. The Cloud Function reads it with admin rights.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /memos/{uid}/{file} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches('audio/.*');
+      allow update, delete: if false;
+    }
+  }
+}

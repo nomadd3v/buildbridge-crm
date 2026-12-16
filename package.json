@@ -8,7 +8,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "emulators": "firebase emulators:start --project demo-call-desk",
-    "test:rules": "firebase emulators:exec --only firestore --project demo-call-desk \"vitest run --config tests/vitest.config.mts\"",
+    "test:rules": "firebase emulators:exec --only firestore,storage --project demo-call-desk \"vitest run --config tests/vitest.config.mts\"",
     "test:rules:live": "vitest run --config tests/vitest.config.mts"
   },
   "private": true,

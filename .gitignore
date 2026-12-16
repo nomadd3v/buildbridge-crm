@@ -45,3 +45,6 @@ Thumbs.db
 firestore-debug.log
 *-debug.log
 .firebase/
+functions/node_modules/
+functions/lib/
+*-debug.log
