@@ -1,6 +1,0 @@
-:host { display: block; min-height: 100vh; background: #f1f5f9; color: #0f172a; font: 15px/1.45 system-ui, sans-serif; }
-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 14px 20px; background: #0f766e; color: #fff; }
-header h1 { margin: 0; font-size: 20px; }
-header small { font-weight: 400; opacity: .8; font-size: 13px; margin-left: 6px; }
-.who { font-size: 14px; }
-main { max-width: 1000px; margin: 0 auto; padding: 16px; }

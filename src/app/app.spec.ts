@@ -1,23 +1,20 @@
 import { TestBed } from '@angular/core/testing';
-import { signal } from '@angular/core';
+import { provideRouter } from '@angular/router';
 import { Auth } from '@angular/fire/auth';
-import { App } from './app';
-import { CallService } from './data/call.service';
+import { Login } from './login/login';
 
-// Shell test with Firebase stubbed out: signed out shows the sign-in form.
-describe('App', () => {
-  it('shows the sign-in form when signed out', async () => {
+// Sign-in page renders with Firebase stubbed out.
+describe('Login', () => {
+  it('shows the BuildBridge sign-in form', async () => {
     await TestBed.configureTestingModule({
-      imports: [App],
-      providers: [
-        { provide: CallService, useValue: { user: signal(null), calls: signal([]) } },
-        { provide: Auth, useValue: {} },
-      ],
+      imports: [Login],
+      providers: [provideRouter([]), { provide: Auth, useValue: {} }],
     }).compileComponents();
-    const fixture = TestBed.createComponent(App);
+    const fixture = TestBed.createComponent(Login);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('h1')?.textContent).toContain('Call Desk');
-    expect(el.querySelector('app-login')).toBeTruthy();
+    expect(el.querySelector('h2')?.textContent).toContain('Sign in to BuildBridge CRM');
+    expect(el.querySelector('input[type=email]')).toBeTruthy();
+    expect((el.querySelector('button[type=submit]') as HTMLButtonElement).disabled).toBe(true);
   });
 });

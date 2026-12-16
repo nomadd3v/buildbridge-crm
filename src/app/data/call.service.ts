@@ -13,7 +13,7 @@ import { Call, NewCall, Outcome } from './call';
  * The list is a live Firestore listener: any change, from this tab or another,
  * shows up without a refresh.
  */
-@Injectable({ providedIn: 'root' })
+@Injectable()
 export class CallService {
   private readonly auth = inject(Auth);
   private readonly db = inject(Firestore);

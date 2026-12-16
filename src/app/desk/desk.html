@@ -1,64 +1,76 @@
-<section class="stats">
-  <div class="stat"><b>{{ stats().total }}</b><span>calls logged</span></div>
-  <div class="stat"><b>{{ stats().booked }}</b><span>booked</span></div>
-  <div class="stat"><b>{{ stats().rate }}%</b><span>conversion</span></div>
-  <div class="stat"><b>{{ callbacks().length }}</b><span>callbacks due</span></div>
-</section>
+<div class="page">
+  <header class="page-head">
+    <div><h1>Call log</h1><p>Log inbound and outbound calls and work the callback queue. Carried over from the Call Desk spike.</p></div>
+  </header>
 
-<div class="grid">
-  <form class="card" [formGroup]="form" (ngSubmit)="save()">
-    <h2>Log a call</h2>
-    <label>Guest name <input formControlName="guestName" placeholder="e.g. Dana Fields" /></label>
-    <label>Destination <input formControlName="destination" placeholder="e.g. Orlando, 4 nights" /></label>
-    <label>Outcome
-      <select formControlName="outcome">
-        <option value="booked">Booked</option>
-        <option value="callback">Callback</option>
-        <option value="no-sale">No sale</option>
-      </select>
-    </label>
-    @if (isCallback()) {
-      <label>Call back at <input type="datetime-local" formControlName="callbackAt" /></label>
-    }
-    <label>Notes <textarea formControlName="notes" rows="3"></textarea></label>
-    @if (error()) { <p class="err">{{ error() }}</p> }
-    <button type="submit" [disabled]="form.invalid || saving()">Save call</button>
-  </form>
+  <section class="kpis" aria-label="Call numbers">
+    <div class="kpi panel"><span class="label">Calls logged</span><b class="num">{{ stats().total }}</b></div>
+    <div class="kpi panel"><span class="label">Booked</span><b class="num">{{ stats().booked }}</b></div>
+    <div class="kpi panel"><span class="label">Conversion</span><b class="num">{{ stats().rate }}%</b></div>
+    <div class="kpi panel"><span class="label">Callbacks due</span><b class="num">{{ callbacks().length }}</b></div>
+  </section>
 
-  <section class="card">
-    <h2>Callback queue</h2>
-    @for (c of callbacks(); track c.id) {
-      <div class="item" [class.overdue]="overdue(c)">
-        <div>
-          <b>{{ c.guestName }}</b> <small>{{ c.destination }}</small><br />
-          <small>{{ c.callbackAt?.toDate() | date: 'EEE MMM d, h:mm a' }}@if (overdue(c)) { · overdue }</small>
-        </div>
-        <div class="actions">
-          <button class="ok" (click)="close(c, 'booked')">Booked</button>
-          <button class="ghost" (click)="close(c, 'no-sale')">No sale</button>
-        </div>
+  <div class="grid-2">
+    <form class="panel" [formGroup]="form" (ngSubmit)="save()">
+      <div class="panel-head"><h2>Log a call</h2></div>
+      <div class="panel-body">
+        <label class="field"><span>Caller</span><input class="input" formControlName="guestName" placeholder="e.g. Dana Fields" /></label>
+        <label class="field"><span>About</span><input class="input" formControlName="destination" placeholder="e.g. quote for a booking site" /></label>
+        <label class="field"><span>Outcome</span>
+          <select class="select" formControlName="outcome">
+            <option value="booked">Booked</option>
+            <option value="callback">Callback</option>
+            <option value="no-sale">No sale</option>
+          </select>
+        </label>
+        @if (isCallback()) {
+          <label class="field"><span>Call back at</span><input class="input" type="datetime-local" formControlName="callbackAt" /></label>
+        }
+        <label class="field"><span>Notes</span><textarea class="textarea" formControlName="notes" rows="3"></textarea></label>
+        @if (error()) { <p class="alert" role="alert">{{ error() }}</p> }
+        <div><button class="btn btn-primary" type="submit" [disabled]="form.invalid || saving()">Save call</button></div>
       </div>
-    } @empty {
-      <p class="hint">No callbacks waiting.</p>
-    }
+    </form>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Callback queue</h2></div>
+      <ul class="rows">
+        @for (c of callbacks(); track c.id) {
+          <li class="call-row">
+            <div>
+              <b>{{ c.guestName }}</b> <span class="muted small">{{ c.destination }}</span><br />
+              <span class="small" [class.overdue]="overdue(c)">{{ c.callbackAt?.toDate() | date: 'EEE MMM d, h:mm a' }}@if (overdue(c)) { · overdue }</span>
+            </div>
+            <div class="toolbar">
+              <button class="btn btn-sm" (click)="close(c, 'booked')">Booked</button>
+              <button class="btn btn-sm btn-ghost" (click)="close(c, 'no-sale')">No sale</button>
+            </div>
+          </li>
+        } @empty {
+          <li class="state small">No callbacks waiting.</li>
+        }
+      </ul>
+    </section>
+  </div>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Recent calls</h2></div>
+    <ul class="rows">
+      @for (c of svc.calls(); track c.id) {
+        <li class="call-row">
+          <div>
+            <span class="tag"><span class="dot" [class.dot-ok]="c.outcome === 'booked'" [class.dot-hot]="c.outcome === 'callback'"></span>{{ c.outcome }}</span>
+            <b>{{ c.guestName }}</b> <span class="muted small">{{ c.destination }}</span>
+            @if (c.notes) { <br /><span class="muted small">{{ c.notes }}</span> }
+          </div>
+          <div class="toolbar">
+            <span class="faint small num">{{ c.createdAt?.toDate() | date: 'h:mm a' }}</span>
+            <button class="btn btn-sm btn-ghost btn-danger" (click)="remove(c)" aria-label="Delete call">Delete</button>
+          </div>
+        </li>
+      } @empty {
+        <li class="state small">No calls yet. Log your first one above.</li>
+      }
+    </ul>
   </section>
 </div>
-
-<section class="card">
-  <h2>Recent calls</h2>
-  @for (c of svc.calls(); track c.id) {
-    <div class="item">
-      <div>
-        <span class="tag" [class]="c.outcome">{{ c.outcome }}</span>
-        <b>{{ c.guestName }}</b> <small>{{ c.destination }}</small>
-        @if (c.notes) { <br /><small>{{ c.notes }}</small> }
-      </div>
-      <div class="actions">
-        <small>{{ c.createdAt?.toDate() | date: 'h:mm a' }}</small>
-        <button class="ghost" (click)="remove(c)" aria-label="Delete call">✕</button>
-      </div>
-    </div>
-  } @empty {
-    <p class="hint">No calls yet. Log your first one above.</p>
-  }
-</section>

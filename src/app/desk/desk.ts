@@ -12,6 +12,13 @@ import { CallService } from '../data/call.service';
   selector: 'app-desk',
   imports: [ReactiveFormsModule, DatePipe],
   templateUrl: './desk.html',
+  styles: `
+    .kpis { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+    .kpi { padding: var(--s4); display: grid; gap: var(--s2); }
+    .kpi b { font-size: 1.75rem; font-weight: 750; letter-spacing: -0.03em; }
+    .call-row { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4); border-bottom: 1px solid var(--bb-line); }
+    .overdue { color: var(--bb-error); }
+  `,
 })
 export class Desk {
   protected readonly svc = inject(CallService);
