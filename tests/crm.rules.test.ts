@@ -74,6 +74,15 @@ describe('followUps', () => {
   });
 });
 
+describe('sampleLoads', () => {
+  it('the sample book loads once per rep: a second load is denied', async () => {
+    await assertSucceeds(setDoc(doc(db('alice'), 'sampleLoads/alice'), { ownerId: 'alice', at: now }));
+    await assertFails(setDoc(doc(db('alice'), 'sampleLoads/alice'), { ownerId: 'alice', at: now }));
+    await assertFails(deleteDoc(doc(db('alice'), 'sampleLoads/alice')));
+    await assertFails(setDoc(doc(db('bob'), 'sampleLoads/alice'), { ownerId: 'bob', at: now }));
+  });
+});
+
 describe('memos', () => {
   it('a rep creates an uploaded memo pointing at their own audio path', async () => {
     await assertSucceeds(setDoc(doc(db('alice'), 'memos/m1'), memo('alice', 'm1')));

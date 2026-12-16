@@ -9,7 +9,8 @@
     "test": "ng test",
     "emulators": "firebase emulators:start --project demo-call-desk",
     "test:rules": "firebase emulators:exec --only firestore,storage --project demo-call-desk \"vitest run --config tests/vitest.config.mts\"",
-    "test:rules:live": "vitest run --config tests/vitest.config.mts"
+    "test:rules:live": "vitest run --config tests/vitest.config.mts",
+    "serve:prod": "serve -c \"$PWD/serve.json\" -l 4730 dist/angular-firebase-spike/browser"
   },
   "private": true,
   "packageManager": "npm@10.9.8",

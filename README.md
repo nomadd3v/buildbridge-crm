@@ -47,7 +47,8 @@ account, no cloud project. All data is fictional (a made-up town, 555 numbers, e
 npm install && (cd functions && npm install && npx tsc -p .)
 ANTHROPIC_API_KEY=… npm run emulators   # Auth 4723, Firestore 4724, Functions 4728, Storage 4729
 npx ng serve --port 4721                 # http://localhost:4721
-npm run test:rules        # 23 rules tests (Firestore + Storage); starts its own emulators, so stop the others first
+npx ng build && npm run serve:prod   # production build at http://localhost:4730 with the CSP from serve.json
+npm run test:rules        # 24 rules tests (Firestore + Storage); starts its own emulators, so stop the others first
 npx ng test --watch=false # 11 Angular unit tests (planApply, queue, stats, sign-in)
 (cd functions && npx vitest run)   # 7 tests for the extraction parser and fallback
 ```
@@ -55,27 +56,62 @@ npx ng test --watch=false # 11 Angular unit tests (planApply, queue, stats, sign
 Needs Node 22, Java 21+ (emulators), Python with `faster-whisper` and `numpy`, and ffmpeg.
 Put `STT_PYTHON=/path/to/that/python` in `functions/.env.local` (git-ignored); set `FFMPEG` if ffmpeg is not at `~/.local/bin/ffmpeg`.
 
+Last full check (2026-12-16, production build): create account, load the sample book, reload
+(no false empty state), upload a memo, transcribed by faster-whisper on the hub, extracted by
+claude-haiku-5-5, "Save to CRM" filled contact, phone, priority, fixes and notes and moved the
+lead to Visited; a second memo through "Skip AI" saved the raw transcript to the activity log.
+The CSP in `serve.json` allows the emulators on both `localhost` and `127.0.0.1`.
+
 ## Production build and Lighthouse
 
-`ng build` gives a 117 kB (gzip) initial bundle. Only Firebase App + Auth load up front.
-Firestore and Storage are provided by the lazily loaded signed-in routes (`crm.routes.ts`),
-and every screen is its own lazy chunk. Budgets: initial 500 kB warn / 600 kB error.
-There is a title per route, a meta description, a manifest, icons, theme-color and robots.txt.
-The fonts (Bricolage Grotesque and Permanent Marker) are self-hosted and the logo is live text, so there are no third-party requests.
+`ng build` gives a 79 kB (gzip) initial bundle with no Firebase in it. The sign-in page is
+Angular and the form; Firebase Auth (`fb.ts`) loads when the form is focused or submitted, or
+when a guard has to ask who is signed in. A `bbcrm.signedIn` hint in localStorage lets `/login`
+skip loading Auth for signed-out visitors. Firestore and Storage are provided by the lazily
+loaded signed-in routes (`crm.routes.ts`), and every screen is its own lazy chunk. Budgets:
+initial 500 kB warn / 600 kB error. There is a title per route, a meta description, a
+manifest, icons, theme-color and robots.txt.
 
-Lighthouse 13.8 (Node API, headless Chrome) against the production build served gzip with a
-CSP (`autoCsp` hashes the inline loader; no violations logged), on the sign-in page and on the
-signed-in leads page with data loaded. Mobile Performance moves between 97 and 100 from run to
-run on a shared box; what it loses is total blocking time under 4x CPU throttling (120-180 ms).
+The fonts (Bricolage Grotesque and Permanent Marker) are self-hosted, the logo is live text,
+and Auth is set up with `initializeAuth` and no popup/redirect resolver, so there are no
+third-party requests. (Before 2026-12-16 the default `getAuth()` pulled in Google's gapi
+iframe on every page, so that claim was not true until then.)
+
+Offline data: live queries go through `serverFirst()` (`data/live-query.ts`), which ignores
+snapshots served from the local cache until the server has answered once. An offline or slow
+start therefore shows the loading skeleton, never a false "No leads yet". Loading the sample
+book also writes a `sampleLoads/{uid}` marker in the same batch; the rules allow it to be
+created once and never changed, so the sample data cannot be loaded twice.
+
+Lighthouse 13.8 (Node API, headless Chrome, default simulated throttling) against the
+production build served gzip with a CSP (`autoCsp` hashes the inline loader; no violations
+logged), on the sign-in page and on the signed-in leads page with data loaded. Three runs per
+page and device, each started only when the hub's 1-minute load was under 4 (it is a shared
+12-core box that idles at 4-7). Reports: the median run per page and device.
+
+Final run, 2026-12-16 (hub load 3.4-3.9 at each start):
+
+| Page | Device | Performance (median; runs) | TBT ms (runs) | Accessibility | Best Practices | SEO |
+|---|---|---|---|---|---|---|
+| /login | desktop | 100; 100 100 100 | 0 0 0 | 100 | 100 | 100 |
+| /login | mobile | 100; 100 99 100 | 51 94 57 | 100 | 100 | 100 |
+| /leads (signed in) | desktop | 100; 100 100 100 | 0 0 0 | 100 | 100 | 100 |
+| /leads (signed in) | mobile | 100; 99 100 100 | 118 78 77 | 100 | 100 | 100 |
+
+Earlier benches the same night, for the spread: mobile /leads ran 96-99 in 9 runs before the sort and
+listener changes, and 99/100/99 after them; mobile /login was 100 on 11 of 12 runs.
+
+What is left on mobile `/leads`: total blocking time. Lighthouse's simulation takes each
+main-thread task from an unthrottled run and multiplies it by 4. The first load runs Angular
+bootstrap, the Firestore chunk, route activation, the first render, the Firestore watch
+response and the list render as tasks of 13-34 ms each, which become 52-135 ms simulated, and
+nearly all of them land after first paint. Getting TBT reliably under about 80 ms (a rounded
+100) would mean cutting every one of them to about 12 ms or taking Firestore off the first-render
+path. Two fixes here did measurable work: ISO dates are sorted with a plain comparison instead
+of `localeCompare` (whose first call loads ICU collation, a 48 ms task under 4x CPU), and each
+Firestore listener starts in its own task.
 Cumulative layout shift is 0.0007 on mobile sign-in: the marker headline sits in a fixed-height
 line so the late font cannot move the form.
-
-| Page | Device | Performance | Accessibility | Best Practices | SEO |
-|---|---|---|---|---|---|
-| /login | desktop | 100 | 100 | 100 | 100 |
-| /login | mobile | 98-100 | 100 | 100 | 100 |
-| /leads (signed in) | desktop | 100 | 100 | 100 | 100 |
-| /leads (signed in) | mobile | 97-99 | 100 | 100 | 100 |
 
 ## Brand
 
@@ -114,6 +150,8 @@ detail, follow-ups, pipeline, memos, memo review, call log) at 1280 and 390 px w
 src/app/crm/crm.ts            domain types, labels and pure logic (planApply, stats, queue)
 src/app/crm/crm.store.ts      Firestore/Storage reads and writes as signals
 src/app/crm.routes.ts         lazy signed-in routes + Firestore/Storage providers
+src/app/auth.ts, fb.ts        route guards; Firebase Auth loaded on demand
+src/app/data/live-query.ts    serverFirst(): live queries that ignore offline cache snapshots
 src/app/shell/shell.ts        sidebar / bottom-tab app shell
 src/app/{leads,follow-ups,stats,memos,desk,login}/  screens
 functions/src/                Cloud Function, prompt, extraction parser

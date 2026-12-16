@@ -2,11 +2,12 @@ import { EnvironmentInjector, Injectable, inject, runInInjectionContext } from '
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Auth, user } from '@angular/fire/auth';
 import {
-  Firestore, Timestamp, addDoc, collection, collectionData, deleteDoc, doc,
+  Firestore, Timestamp, addDoc, collection, deleteDoc, doc,
   orderBy, query, serverTimestamp, updateDoc, where,
 } from '@angular/fire/firestore';
 import { Observable, of, switchMap } from 'rxjs';
 import { Call, NewCall, Outcome } from './call';
+import { serverFirst } from './live-query';
 
 /**
  * Reads and writes the signed-in agent's calls.
@@ -33,10 +34,9 @@ export class CallService {
     user(this.auth).pipe(
       switchMap((u): Observable<Call[]> =>
         u
-          ? this.inCtx(() => collectionData(
+          ? this.inCtx(() => serverFirst<Call>(
               query(this.callsRef, where('ownerId', '==', u.uid), orderBy('createdAt', 'desc')),
-              { idField: 'id' },
-            ) as Observable<Call[]>)
+            ))
           : of([]),
       ),
     ),

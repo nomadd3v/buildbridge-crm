@@ -1,30 +1,29 @@
-import { EnvironmentInjector, Injectable, inject, runInInjectionContext } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { Auth, authState, signOut } from '@angular/fire/auth';
-import { map, take } from 'rxjs';
 
-/** Signed-in state for the whole app. Only Auth lives in the initial bundle. */
-@Injectable({ providedIn: 'root' })
-export class Session {
-  private readonly auth = inject(Auth);
-  private readonly injector = inject(EnvironmentInjector);
-  readonly user = toSignal(authState(this.auth), { initialValue: null });
-  get uid(): string {
-    const u = this.auth.currentUser;
-    if (!u) throw new Error('Not signed in');
-    return u.uid;
-  }
-  signOut() { return runInInjectionContext(this.injector, () => signOut(this.auth)); }
-}
-
-const firstAuth = () => authState(inject(Auth)).pipe(take(1));
-
-export const signedIn: CanActivateFn = () => {
-  const router = inject(Router);
-  return firstAuth().pipe(map((u) => (u ? true : router.parseUrl('/login'))));
+// A tiny "was signed in" hint so /login can render without loading Firebase at all.
+// It is only a hint: the signed-in guard always asks Firebase, and clears it when stale.
+const HINT = 'bbcrm.signedIn';
+export const setSignedInHint = (on: boolean) => {
+  try { on ? localStorage.setItem(HINT, '1') : localStorage.removeItem(HINT); } catch { /* storage blocked */ }
 };
-export const signedOut: CanActivateFn = () => {
+const hasHint = () => { try { return localStorage.getItem(HINT) === '1'; } catch { return false; } };
+
+export const fb = () => import('./fb');
+
+export const signedIn: CanActivateFn = async () => {
   const router = inject(Router);
-  return firstAuth().pipe(map((u) => (u ? router.parseUrl('/leads') : true)));
+  void import('./crm.routes'); // fetch the CRM chunk while Auth restores the session
+  const user = await (await fb()).currentUser();
+  if (!user) { setSignedInHint(false); return router.parseUrl('/login'); }
+  setSignedInHint(true);
+  return true;
+};
+
+export const signedOut: CanActivateFn = async () => {
+  if (!hasHint()) return true;
+  const router = inject(Router);
+  const user = await (await fb()).currentUser();
+  if (!user) { setSignedInHint(false); return true; }
+  return router.parseUrl('/leads');
 };

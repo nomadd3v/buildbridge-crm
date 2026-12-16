@@ -88,5 +88,13 @@ service cloud.firestore {
         && request.resource.data.status in ['applied', 'dismissed'];
       allow delete: if isOwner(resource.data);
     }
+
+    // One marker per rep, written in the same batch as the sample book. Create-only: a second
+    // "Load sample data" (double click, second tab) is an update, so the whole batch is denied.
+    match /sampleLoads/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['ownerId', 'at']) && request.resource.data.ownerId == uid;
+    }
   }
 }

@@ -3,7 +3,7 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { CrmStore } from '../crm/crm.store';
-import { BUSINESS_SEGMENTS, PRIORITIES, Priority, STAGES, Stage, followUpLabel, isoDay } from '../crm/crm';
+import { BUSINESS_SEGMENTS, PRIORITIES, Priority, STAGES, Stage, byText, followUpLabel, isoDay } from '../crm/crm';
 import { OutcomeSheet } from './outcome-sheet';
 
 /** One lead: details, stage, fixes, follow-ups and the activity log. */
@@ -148,7 +148,7 @@ export class LeadDetail {
 
   protected readonly lead = computed(() => this.store.lead(this.id()));
   protected readonly followUps = computed(() =>
-    (this.store.followUps() ?? []).filter((f) => f.leadId === this.id()).sort((a, b) => Number(a.completed) - Number(b.completed) || a.date.localeCompare(b.date)));
+    (this.store.followUps() ?? []).filter((f) => f.leadId === this.id()).sort((a, b) => Number(a.completed) - Number(b.completed) || byText(a.date, b.date)));
   protected readonly activities = computed(() => [...(this.lead()?.activities ?? [])].reverse());
 
   protected readonly form = inject(FormBuilder).nonNullable.group({

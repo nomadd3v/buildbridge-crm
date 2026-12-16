@@ -1,7 +1,7 @@
-import { Component, EnvironmentInjector, inject, runInInjectionContext, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Auth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from '@angular/fire/auth';
+import { setSignedInHint } from '../auth';
 
 /** Email and password sign-in against the Firebase Auth emulator. */
 @Component({
@@ -17,7 +17,7 @@ import { Auth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from
           <li>Leads and pipeline</li><li>Follow-up queue</li><li>Voice memo to CRM</li>
         </ul>
       </section>
-      <form class="panel pop card" [formGroup]="form" (ngSubmit)="signIn()" aria-labelledby="signin-h">
+      <form class="panel pop card" [formGroup]="form" (ngSubmit)="signIn()" (focusin)="warm()" (pointerdown)="warm()" aria-labelledby="signin-h">
         <h2 id="signin-h">Sign in to BuildBridge CRM</h2>
         <label class="field"><span>Email</span><input class="input" type="email" formControlName="email" autocomplete="username" /></label>
         <label class="field"><span>Password</span><input class="input" type="password" formControlName="password" autocomplete="current-password" /></label>
@@ -51,9 +51,7 @@ import { Auth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from
   `,
 })
 export class Login {
-  private readonly auth = inject(Auth);
   private readonly router = inject(Router);
-  private readonly injector = inject(EnvironmentInjector);
   protected readonly busy = signal(false);
   protected readonly error = signal('');
   protected readonly form = inject(FormBuilder).nonNullable.group({
@@ -61,8 +59,10 @@ export class Login {
     password: ['', [Validators.required, Validators.minLength(6)]],
   });
 
-  signIn() { return this.run(() => signInWithEmailAndPassword(this.auth, this.v.email, this.v.password)); }
-  register() { return this.run(() => createUserWithEmailAndPassword(this.auth, this.v.email, this.v.password)); }
+  /** Firebase Auth is fetched on first interaction with the form, not with the page. */
+  protected warm() { void import('../fb'); }
+  signIn() { return this.run(async () => (await import('../fb')).signIn(this.v.email, this.v.password)); }
+  register() { return this.run(async () => (await import('../fb')).register(this.v.email, this.v.password)); }
 
   private get v() { return this.form.getRawValue(); }
 
@@ -70,7 +70,8 @@ export class Login {
     this.busy.set(true);
     this.error.set('');
     try {
-      await runInInjectionContext(this.injector, fn);
+      await fn();
+      setSignedInHint(true);
       await this.router.navigateByUrl('/leads');
     } catch (e) {
       this.error.set(e instanceof Error ? e.message.replace('Firebase: ', '') : 'Sign-in failed');

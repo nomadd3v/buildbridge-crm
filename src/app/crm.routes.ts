@@ -1,10 +1,13 @@
 import { Routes } from '@angular/router';
+import { getApp, provideFirebaseApp } from '@angular/fire/app';
+import { getAuth, provideAuth } from '@angular/fire/auth';
 import { connectFirestoreEmulator, getFirestore, provideFirestore } from '@angular/fire/firestore';
 import { connectStorageEmulator, getStorage, provideStorage } from '@angular/fire/storage';
 import { EMULATOR_HOST } from './firebase';
 import { CrmStore } from './crm/crm.store';
 import { CallService } from './data/call.service';
 import { Shell } from './shell/shell';
+import { Session } from './session';
 
 // Everything behind sign-in. Loaded lazily, so Firestore and Storage stay out of the
 // initial bundle and the sign-in page only pays for Auth.
@@ -15,6 +18,9 @@ export const CRM_ROUTES: Routes = [
     path: '',
     component: Shell,
     providers: [
+      // The signedIn guard has already initialised the app and Auth (fb.ts); reuse them.
+      provideFirebaseApp(() => getApp()),
+      provideAuth(() => getAuth()),
       provideFirestore(() => {
         const db = getFirestore();
         connectFirestoreEmulator(db, EMULATOR_HOST, 4724);
@@ -25,6 +31,7 @@ export const CRM_ROUTES: Routes = [
         connectStorageEmulator(s, EMULATOR_HOST, 4729);
         return s;
       }),
+      Session,
       CrmStore,
       CallService,
     ],

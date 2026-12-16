@@ -60,6 +60,7 @@ import { BUSINESS_SEGMENTS, Lead, PRIORITIES, Priority, STAGES, Stage, blankLead
           <h2>No leads yet</h2>
           <p>Add your first business, record a voice memo, or load the fictional sample book to look around.</p>
           <div class="toolbar"><button class="btn" (click)="sample()" [disabled]="saving()">Load sample data</button></div>
+          @if (sampleNote()) { <p class="small muted" role="status">{{ sampleNote() }}</p> }
         </div>
       } @else if (view() === 'list') {
         <section class="panel" aria-label="Lead list">
@@ -128,6 +129,7 @@ export class Leads {
   protected readonly view = signal<'list' | 'board'>('list');
   protected readonly adding = signal(false);
   protected readonly saving = signal(false);
+  protected readonly sampleNote = signal('');
   protected readonly q = signal('');
   protected readonly stage = signal<Stage | ''>('');
 
@@ -159,6 +161,8 @@ export class Leads {
 
   async sample() {
     this.saving.set(true);
-    try { await this.store.loadSample(); } finally { this.saving.set(false); }
+    try {
+      if (!(await this.store.loadSample())) this.sampleNote.set('The sample book was already loaded on this account.');
+    } finally { this.saving.set(false); }
   }
 }

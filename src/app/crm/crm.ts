@@ -95,7 +95,7 @@ export const addDays = (day: string, n: number) => {
 // ---------- follow-up queue ----------
 export interface FollowUpGroups { overdue: FollowUp[]; today: FollowUp[]; upcoming: FollowUp[] }
 export function groupFollowUps(list: readonly FollowUp[], today: string): FollowUpGroups {
-  const open = list.filter((f) => !f.completed).sort((a, b) => a.date.localeCompare(b.date));
+  const open = list.filter((f) => !f.completed).sort((a, b) => byText(a.date, b.date));
   return {
     overdue: open.filter((f) => f.date < today),
     today: open.filter((f) => f.date === today),
@@ -223,3 +223,7 @@ export function sampleLeads(today: string): { lead: LeadInput; followUp?: { type
     { lead: L({ name: 'Northpoint Tax & Books', type: 'Professional Services', value: 2000, priority: 'cold', stage: 'new', website: 'northpoint.example.com' }) },
   ];
 }
+
+/** Ordinal compare for ISO dates/timestamps. localeCompare would give the same order but loads
+ *  ICU collation on first use, a long task on the first render of the leads page. */
+export const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);

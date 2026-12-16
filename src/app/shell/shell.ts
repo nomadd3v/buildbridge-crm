@@ -1,6 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { Session } from '../auth';
+import { Session } from '../session';
 import { CrmStore } from '../crm/crm.store';
 import { isoDay } from '../crm/crm';
 

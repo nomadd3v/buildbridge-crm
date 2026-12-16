@@ -1,14 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { Auth } from '@angular/fire/auth';
 import { Login } from './login/login';
 
-// Sign-in page renders with Firebase stubbed out.
+// Sign-in page renders without Firebase (Auth only loads when the rep signs in).
 describe('Login', () => {
   it('shows the BuildBridge sign-in form', async () => {
     await TestBed.configureTestingModule({
       imports: [Login],
-      providers: [provideRouter([]), { provide: Auth, useValue: {} }],
+      providers: [provideRouter([])],
     }).compileComponents();
     const fixture = TestBed.createComponent(Login);
     fixture.detectChanges();

@@ -2,13 +2,14 @@ import { EnvironmentInjector, Injectable, inject, runInInjectionContext, signal 
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Auth, authState } from '@angular/fire/auth';
 import {
-  Firestore, addDoc, collection, collectionData, deleteDoc, doc, query, setDoc, updateDoc, where, writeBatch,
+  Firestore, addDoc, collection, deleteDoc, doc, query, setDoc, updateDoc, where, writeBatch,
 } from '@angular/fire/firestore';
 import { Storage, ref, uploadBytes } from '@angular/fire/storage';
 import { Observable, catchError, map, of, switchMap } from 'rxjs';
 import {
-  ApplyPlan, FollowUp, FollowUpType, Lead, LeadInput, Memo, isoDay, outcomeNote, sampleLeads,
+  ApplyPlan, FollowUp, FollowUpType, Lead, LeadInput, Memo, byText, isoDay, outcomeNote, sampleLeads,
 } from './crm';
+import { serverFirst } from '../data/live-query';
 
 /** undefined = still loading. */
 type Live<T> = T[] | undefined;
@@ -36,16 +37,16 @@ export class CrmStore {
   private live<T>(name: string, sort: (a: T, b: T) => number): Observable<Live<T>> {
     return authState(this.auth).pipe(
       switchMap((u) => u
-        ? (this.inCtx(() => collectionData(query(collection(this.db, name), where('ownerId', '==', u.uid)), { idField: 'id' })) as Observable<T[]>)
+        ? this.inCtx(() => serverFirst<T>(query(collection(this.db, name), where('ownerId', '==', u.uid))))
           .pipe(map((rows) => [...rows].sort(sort)))
         : of([] as T[])),
       catchError((e) => { this.error.set(`Couldn't load ${name}: ${e?.message ?? e}`); return of([] as T[]); }),
     );
   }
 
-  readonly leads = toSignal(this.live<Lead>('leads', (a, b) => b.updatedAt.localeCompare(a.updatedAt)), { initialValue: undefined as Live<Lead> });
-  readonly followUps = toSignal(this.live<FollowUp>('followUps', (a, b) => a.date.localeCompare(b.date)), { initialValue: undefined as Live<FollowUp> });
-  readonly memos = toSignal(this.live<Memo>('memos', (a, b) => b.recordedAt.localeCompare(a.recordedAt)), { initialValue: undefined as Live<Memo> });
+  readonly leads = toSignal(this.live<Lead>('leads', (a, b) => byText(b.updatedAt, a.updatedAt)), { initialValue: undefined as Live<Lead> });
+  readonly followUps = toSignal(this.live<FollowUp>('followUps', (a, b) => byText(a.date, b.date)), { initialValue: undefined as Live<FollowUp> });
+  readonly memos = toSignal(this.live<Memo>('memos', (a, b) => byText(b.recordedAt, a.recordedAt)), { initialValue: undefined as Live<Memo> });
 
   lead(id: string) { return this.leads()?.find((l) => l.id === id); }
 
@@ -118,11 +119,13 @@ export class CrmStore {
   }
 
   // ---------- sample data ----------
-  async loadSample() {
+  /** Returns false when the rules say this rep already loaded it (see sampleLoads in firestore.rules). */
+  async loadSample(): Promise<boolean> {
     const uid = this.uid;
     const now = new Date().toISOString();
     const today = isoDay();
     const batch = this.inCtx(() => writeBatch(this.db));
+    batch.set(this.inCtx(() => doc(this.db, 'sampleLoads', uid)), { ownerId: uid, at: now });
     for (const { lead, followUp } of sampleLeads(today)) {
       const lr = this.inCtx(() => doc(collection(this.db, 'leads')));
       batch.set(lr, { ...lead, followUpDate: followUp?.date ?? null, ownerId: uid, createdAt: now, updatedAt: now });
@@ -131,6 +134,12 @@ export class CrmStore {
         batch.set(fr, { ...followUp, ownerId: uid, leadId: lr.id, leadName: lead.name, completed: false, completedAt: null, createdAt: now });
       }
     }
-    await this.inCtx(() => batch.commit());
+    try {
+      await this.inCtx(() => batch.commit());
+      return true;
+    } catch (e) {
+      if ((e as { code?: string })?.code === 'permission-denied') return false;
+      throw e;
+    }
   }
 }
