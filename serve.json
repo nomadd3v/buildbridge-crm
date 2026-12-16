@@ -1,7 +1,7 @@
 {
  "rewrites": [
   {
-   "source": "**",
+   "source": "!{.well-known/**,llms.txt,robots.txt,manifest.webmanifest,icons/**,fonts/**,brand/**}",
    "destination": "/index.html"
   }
  ],
@@ -37,6 +37,15 @@
     {
      "key": "Content-Security-Policy",
      "value": "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; connect-src 'self' http://localhost:4723 http://localhost:4724 http://localhost:4729 http://127.0.0.1:4723 http://127.0.0.1:4724 http://127.0.0.1:4729; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; manifest-src 'self'"
+    }
+   ]
+  },
+  {
+   "source": "llms.txt",
+   "headers": [
+    {
+     "key": "Content-Type",
+     "value": "text/plain; charset=utf-8"
     }
    ]
   }

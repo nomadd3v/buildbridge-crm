@@ -1,0 +1,19 @@
+# BuildBridge CRM
+
+> A field sales CRM for local-business reps: leads, follow-ups, pipeline stats, and voice memos that are transcribed and turned into a draft the rep reviews before anything is saved. This is a demo that runs on the Firebase Local Emulator Suite with fictional sample data only.
+
+Everything except sign-in requires an account. Each rep can only read and change their own records (enforced by Firestore and Storage security rules).
+
+## Pages
+
+- [Sign in](/login): create an account or sign in with email and password
+- [Leads](/leads): every business being worked, as a list or a stage board, with search and stage filter
+- [Follow-ups](/follow-ups): the follow-up queue, grouped into overdue, today and upcoming
+- [Pipeline](/stats): headline numbers and leads by stage
+- [Voice memos](/memos): record or upload a memo; each one is transcribed and reviewed before it changes a lead
+- [Call log](/calls): a simple log of phone calls and callbacks
+
+## Notes for agents
+
+- There is no public API and no agent tools are offered.
+- Data shown in screenshots and samples is fictional.

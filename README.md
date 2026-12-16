@@ -98,6 +98,12 @@ Final run, 2026-12-16 (hub load 3.4-3.9 at each start):
 | /leads (signed in) | desktop | 100; 100 100 100 | 0 0 0 | 100 | 100 | 100 |
 | /leads (signed in) | mobile | 100; 99 100 100 | 118 78 77 | 100 | 100 | 100 |
 
+Agentic Browsing (Lighthouse 13.8, `/login`, one run each, 2026-12-16): 100 on mobile and desktop,
+with the other four categories still 100. `public/llms.txt` is a plain-text map of the pages for
+agents, served as `text/plain`. `serve.json` no longer rewrites `/.well-known/**`, `llms.txt` or
+static assets to `index.html`, so `/.well-known/ard.json` returns 404 and Lighthouse marks the ARD
+audit not applicable. The app offers no agent tools, so there is no manifest to publish.
+
 Earlier benches the same night, for the spread: mobile /leads ran 96-99 in 9 runs before the sort and
 listener changes, and 99/100/99 after them; mobile /login was 100 on 11 of 12 runs.
 
